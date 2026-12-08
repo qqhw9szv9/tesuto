@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>体力測定 結果入力・送信</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Meiryo", sans-serif;
+      background: #f4f6f8;
+      color: #1f2937;
+      margin: 0;
+      padding: 16px;
+    }
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    }
+    h1 {
+      font-size: 1.25rem;
+      margin: 0 0 6px;
+    }
+    .lead {
+      font-size: 0.85rem;
+      color: #4b5563;
+      margin: 0 0 18px;
+      line-height: 1.5;
+    }
+    .field {
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .hint {
+      font-size: 0.78rem;
+      color: #6b7280;
+      font-weight: normal;
+      margin-left: 4px;
+    }
+    input[type="text"],
+    input[type="email"],
+    input[type="number"],
+    input[type="date"],
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 1rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+    }
+    input:focus,
+    textarea:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    button {
+      width: 100%;
+      padding: 13px 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: #2563eb;
+      color: #fff;
+    }
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+    .preview-box {
+      margin-top: 18px;
+      padding: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+    }
+    .preview-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+    pre {
+      margin: 0;
+      font-size: 0.78rem;
+      white-space: pre-wrap;
+      word-break: break-all;
+      color: #0f172a;
+    }
+    .notice {
+      margin-top: 14px;
+      padding: 10px 12px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      color: #78350f;
+      line-height: 1.5;
+    }
+    .status {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #047857;
+      min-height: 1.2em;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>体力測定 結果入力・送信</h1>
+    <p class="lead">
+      入力後「送信（メール作成画面を開く）」を押すと、メールアプリが起動します。<br />
+      ※ブラウザの仕様上、CSVファイルの自動添付はできないため、CSVのダウンロードと本文へのCSV行出力を併用しています。
+    </p>
+
+    <form id="fitnessForm">
+      <div class="field">
+        <label for="toEmail">送信先メールアドレス <span class="hint">（任意の宛先に変更可）</span></label>
+        <input type="email" id="toEmail" required placeholder="example@example.jp" />
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="measureDate">測定日</label>
+          <input type="date" id="measureDate" required />
+        </div>
+        <div class="field">
+          <label for="dept">所属・部署</label>
+          <input type="text" id="dept" required placeholder="例：〇〇署・第1中隊" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="staffName">氏名</label>
+        <input type="text" id="staffName" required placeholder="例：山田 太郎" />
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="grip">握力 <span class="hint">(kg)</span></label>
+          <input type="number" step="0.1" id="grip" placeholder="例：42.5" />
+        </div>
+        <div class="field">
+          <label for="sitReach">長座体前屈 <span class="hint">(cm)</span></label>
+          <input type="number" step="0.1" id="sitReach" placeholder="例：38.0" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="sideStep">反復横とび <span class="hint">(回)</span></label>
+          <input type="number" step="1" id="sideStep" placeholder="例：52" />
+        </div>
+        <div class="field">
+          <label for="endurance">持久（シャトル等）<span class="hint">(回/分秒)</span></label>
+          <input type="text" id="endurance" placeholder="例：85 または 5:30" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="memo">備考</label>
+        <textarea id="memo" rows="2" placeholder="体調・気になる点など（任意）"></textarea>
+      </div>
+
+      <div class="btn-group">
+        <button type="submit" class="btn-primary">送信（メール作成画面を開く）</button>
+        <button type="button" id="downloadCsvBtn" class="btn-secondary">CSVファイルだけ保存する</button>
+      </div>
+
+      <div id="statusMsg" class="status"></div>
+    </form>
+
+    <div class="preview-box">
+      <div class="preview-title">生成されるCSV行プレビュー（ヘッダー＋入力データ）</div>
+      <pre id="csvPreview"></pre>
+    </div>
+
+    <div class="notice">
+      <strong>運用メモ：</strong>スマホのブラウザからはメールアプリへCSVを直接添付できないため、送信ボタンを押したときにCSV（<code>.csv</code>）の保存と、メール本文へのCSVデータ記載を同時に行います。メールアプリ側でダウンロードしたCSVを手動添付することも可能です。
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("fitnessForm");
+    const downloadCsvBtn = document.getElementById("downloadCsvBtn");
+    const csvPreview = document.getElementById("csvPreview");
+    const statusMsg = document.getElementById("statusMsg");
+    const dateInput = document.getElementById("measureDate");
+
+    // 今日の日付を初期値にセット
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, "0");
+    const dd = String(today.getDate()).padStart(2, "0");
+    dateInput.value = `${yyyy}-${mm}-${dd}`;
+
+    const headers = ["測定日", "所属・部署", "氏名", "握力(kg)", "長座体前屈(cm)", "反復横とび(回)", "持久", "備考"];
+
+    function escapeCsv(val) {
+      const s = String(val ?? "").replace(/\r?\n/g, " ");
+      if (/[",\n]/.test(s)) {
+        return `"${s.replace(/"/g, '""')}"`;
+      }
+      return s;
+    }
+
+    function getValues() {
+      return [
+        document.getElementById("measureDate").value,
+        document.getElementById("dept").value.trim(),
+        document.getElementById("staffName").value.trim(),
+        document.getElementById("grip").value.trim(),
+        document.getElementById("sitReach").value.trim(),
+        document.getElementById("sideStep").value.trim(),
+        document.getElementById("endurance").value.trim(),
+        document.getElementById("memo").value.trim()
+      ];
+    }
+
+    function buildCsvText(includeHeader = true) {
+      const rowCsv = getValues().map(escapeCsv).join(",");
+      if (!includeHeader) return rowCsv;
+      return `${headers.map(escapeCsv).join(",")}\n${rowCsv}`;
+    }
+
+    function updatePreview() {
+      csvPreview.textContent = buildCsvText(true);
+    }
+
+    form.addEventListener("input", updatePreview);
+    updatePreview();
+
+    function triggerCsvDownload() {
+      const csvWithBom = "\uFEFF" + buildCsvText(true);
+      const blob = new Blob([csvWithBom], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const namePart = document.getElementById("staffName").value.trim() || "未入力";
+      const datePart = document.getElementById("measureDate").value || "日付なし";
+      a.href = url;
+      a.download = `体力測定_${datePart}_${namePart}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    downloadCsvBtn.addEventListener("click", () => {
+      triggerCsvDownload();
+      statusMsg.textContent = "CSVファイルをダウンロードしました。";
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const to = document.getElementById("toEmail").value.trim();
+      if (!to) {
+        statusMsg.textContent = "送信先メールアドレスを入力してください。";
+        return;
+      }
+
+      const vals = getValues();
+      const csvLine = buildCsvText(false);
+      const csvHeader = headers.join(",");
+
+      // CSVをダウンロードしつつ、メール本文にもCSV行と読みやすい内訳を入れる
+      triggerCsvDownload();
+
+      const subject = `体力測定結果_${vals[0] || ""}_${vals[1] || ""}_${vals[2] || ""}`;
+      const body = [
+        "体力測定の結果を送信します。",
+        "",
+        "【CSVデータ（そのまま貼り付け・集計用）】",
+        csvHeader,
+        csvLine,
+        "",
+        "【入力内容】",
+        `測定日: ${vals[0]}`,
+        `所属・部署: ${vals[1]}`,
+        `氏名: ${vals[2]}`,
+        `握力(kg): ${vals[3]}`,
+        `長座体前屈(cm): ${vals[4]}`,
+        `反復横とび(回): ${vals[5]}`,
+        `持久: ${vals[6]}`,
+        `備考: ${vals[7]}`
+      ].join("\n");
+
+      const mailtoUrl =
+        `mailto:${encodeURIComponent(to)}` +
+        `?subject=${encodeURIComponent(subject)}` +
+        `&body=${encodeURIComponent(body)}`;
+
+      statusMsg.textContent = "CSVを保存し、メール作成画面を開いています...";
+      window.location.href = mailtoUrl;
+    });
+  </script>
+</body>
+</html>
